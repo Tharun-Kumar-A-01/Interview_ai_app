@@ -1,0 +1,53 @@
+.progress-page { padding: 28px; max-width: 900px; margin: 0 auto; }
+.progress-header { margin-bottom: 24px; }
+.progress-header h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.page-sub { color: var(--muted2); font-size: 0.85rem; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 16px; text-align: center;
+}
+.stat-num { font-size: 1.8rem; font-weight: 800; font-family: var(--mono); color: var(--text); }
+.stat-label { font-size: 0.68rem; color: var(--muted2); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+
+.diff-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.diff-bar-row { display: flex; align-items: center; gap: 12px; }
+.diff-bar-label { width: 60px; font-size: 0.82rem; font-weight: 600; }
+.diff-bar-bg { flex: 1; height: 8px; background: var(--border2); border-radius: 4px; overflow: hidden; }
+.diff-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.diff-bar-count { width: 28px; font-size: 0.82rem; color: var(--muted2); font-family: var(--mono); }
+
+.sessions-section { margin-top: 8px; }
+.sessions-header { margin-bottom: 12px; }
+.empty-state {
+  text-align: center; padding: 48px; color: var(--muted2);
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+}
+
+.session-list { display: flex; flex-direction: column; gap: 12px; }
+.session-card {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.session-top { display: flex; align-items: center; gap: 12px; }
+.session-date { font-size: 0.82rem; color: var(--muted2); font-family: var(--mono); }
+.session-score { font-size: 1rem; font-weight: 700; font-family: var(--mono); margin-left: auto; }
+.delete-btn {
+  background: none; border: 1px solid var(--border2); color: var(--muted2);
+  width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center; transition: all .15s;
+}
+.delete-btn:hover { border-color: var(--red); color: var(--red); }
+
+.session-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta-chip {
+  padding: 3px 8px; background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: 4px; font-size: 0.7rem; color: var(--muted2); font-family: var(--mono);
+  display: flex; align-items: center; gap: 3px;
+}
+
+.session-questions { display: flex; flex-direction: column; gap: 6px; }
+.sq-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; }
+.sq-title { flex: 1; color: var(--text); }
+.sq-status { font-size: 0.85rem; }

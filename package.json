@@ -1,0 +1,17 @@
+{
+  "name": "interview",
+  "version": "1.0.0",
+  "description": "artificial intelligence interview platform",
+  "main": "index.js",
+  "scripts": {
+    "test": "run",
+    "copilot": "copilot",
+    "frontend": "cd frontend && npm run dev",
+    "backend": "cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@github/copilot": "^0.0.420"
+  }
+}

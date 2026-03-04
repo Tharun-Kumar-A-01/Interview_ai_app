@@ -1,0 +1,10 @@
+DOMAIN: Artificial Intelligence
+Intelligent Adaptive AI Interviewing Platform
+Design and implement a web-based AI-driven interviewing platform that autonomously
+conducts and evaluates technical and behavioural interviews. The system should dynamically
+generate and adapt questions based on candidate responses, evaluate answers across text,
+coding, and verbal formats, and produce structured multi-factor assessment reports. It must
+simulate realistic interview environments through mock sessions, track candidate progress
+over time, and provide transparent feedback for both candidates and evaluators. The platform
+should operate securely, prevent misuse, ensure fair evaluation across diverse response styles,
+and clearly document its decision-making logic and limitations.

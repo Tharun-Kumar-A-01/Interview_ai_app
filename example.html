@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeArena — Contest Mode</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/theme/material-darker.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/selection/active-line.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.17/addon/comment/comment.min.js"></script>
+  <style>
+    :root {
+      --bg: #080b0f;
+      --surface: #0e1117;
+      --surface2: #141920;
+      --surface3: #1c2330;
+      --border: #232d3d;
+      --border2: #2a3649;
+      --text: #e2e8f4;
+      --muted: #5a6a82;
+      --muted2: #7a8fa8;
+      --green: #00d97e;
+      --green-dim: rgba(0, 217, 126, .12);
+      --red: #ff4d6a;
+      --red-dim: rgba(255, 77, 106, .12);
+      --yellow: #ffc840;
+      --yellow-dim: rgba(255, 200, 64, .1);
+      --blue: #4d9fff;
+      --blue-dim: rgba(77, 159, 255, .1);
+      --purple: #a855f7;
+      --accent: #00d97e;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Outfit', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text)
+    }
+
+    /* ===== CONTEST LOBBY ===== */
+    #lobby {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(0, 217, 126, .05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(77, 159, 255, .05) 0%, transparent 50%);
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+      margin: 28px 0;
+    }
+
+    .lobby-opt {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+    }
+
+    .lobby-opt:hover,
+    .lobby-opt.selected {
+      border-color: var(--accent);
+      background: var(--green-dim)
+    }
+
+    .lobby-opt .opt-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent)
+    }
+
+    .lobby-opt .opt-label {
+      font-size: 0.8rem;
+      color: var(--muted2);
+      margin-top: 4px
+    }
+
+    .lobby-title {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .lobby-sub {
+      color: var(--muted2);
+      margin-top: 8px;
+      font-size: 0.95rem
+    }
+
+    .lang-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px
+    }
+
+    .lang-btn {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      transition: all .2s
+    }
+
+    .lang-btn:hover,
+    .lang-btn.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--green-dim)
+    }
+
+    .start-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 14px 48px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all .2s;
+      letter-spacing: .5px;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 217, 126, .3)
+    }
+
+    .difficulty-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px
+    }
+
+    .diff-btn {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: all .2s;
+      font-family: var(--sans)
+    }
+
+    .diff-btn.easy.selected {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim)
+    }
+
+    .diff-btn.medium.selected {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: var(--yellow-dim)
+    }
+
+    .diff-btn.hard.selected {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-dim)
+    }
+
+    .diff-btn.mixed.selected {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-dim)
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px
+    }
+
+    /* ===== MAIN ARENA ===== */
+    #arena {
+      display: none;
+      height: 100vh;
+      flex-direction: column
+    }
+
+    /* TOP BAR */
+    .topbar {
+      height: 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .tb-logo {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--accent);
+      letter-spacing: -0.5px
+    }
+
+    .tb-qlist {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto
+    }
+
+    .qnum {
+      width: 34px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+      flex-shrink: 0;
+      font-family: var(--mono);
+    }
+
+    .qnum:hover {
+      border-color: var(--blue);
+      color: var(--blue)
+    }
+
+    .qnum.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--green-dim)
+    }
+
+    .qnum.solved {
+      background: var(--green);
+      color: #000;
+      border-color: var(--green)
+    }
+
+    .qnum.attempted {
+      border-color: var(--yellow);
+      color: var(--yellow)
+    }
+
+    .qnum.wrong {
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .timer {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 2px
+    }
+
+    .timer.warning {
+      color: var(--yellow);
+      animation: pulse 1s infinite
+    }
+
+    .timer.danger {
+      color: var(--red);
+      animation: pulse .5s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .5
+      }
+    }
+
+    .score-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--muted2);
+      font-family: var(--mono)
+    }
+
+    .score-badge span {
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    .end-btn {
+      background: var(--red-dim);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 600
+    }
+
+    /* MAIN LAYOUT */
+    .arena-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width: 42%;
+      min-width: 360px;
+      max-width: 600px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      resize: horizontal;
+    }
+
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0
+    }
+
+    .ptab {
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+
+    .ptab:hover {
+      color: var(--text)
+    }
+
+    .ptab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent)
+    }
+
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px
+    }
+
+    .panel-content::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .panel-content::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px
+    }
+
+    /* PROBLEM */
+    .q-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .q-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .diff-tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600
+    }
+
+    .diff-easy {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(0, 217, 126, .2)
+    }
+
+    .diff-medium {
+      background: var(--yellow-dim);
+      color: var(--yellow);
+      border: 1px solid rgba(255, 200, 64, .2)
+    }
+
+    .diff-hard {
+      background: var(--red-dim);
+      color: var(--red);
+      border: 1px solid rgba(255, 77, 106, .2)
+    }
+
+    .pattern-chip {
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      color: var(--muted2)
+    }
+
+    .q-body {
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--text)
+    }
+
+    .q-body p {
+      margin-bottom: 12px
+    }
+
+    .q-body strong {
+      color: var(--accent)
+    }
+
+    .example-box {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 10px 0;
+      font-family: var(--mono);
+      font-size: 0.8rem
+    }
+
+    .example-box .ex-label {
+      color: var(--muted2);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-family: var(--sans)
+    }
+
+    .ex-line {
+      margin: 3px 0
+    }
+
+    .ex-key {
+      color: var(--muted2)
+    }
+
+    .ex-val {
+      color: var(--text)
+    }
+
+    .constraint-box {
+      background: var(--surface2);
+      border-left: 2px solid var(--blue);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 14px
+    }
+
+    .constraint-box .c-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+      margin-bottom: 6px
+    }
+
+    .constraint-box ul {
+      padding-left: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted2)
+    }
+
+    .constraint-box li {
+      margin: 3px 0
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    .editor-header {
+      height: 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .lang-sel {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      outline: none;
+      cursor: pointer
+    }
+
+    .editor-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px
+    }
+
+    .run-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 500;
+      transition: all .15s
+    }
+
+    .run-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue)
+    }
+
+    .submit-btn {
+      background: var(--green);
+      border: none;
+      color: #000;
+      padding: 5px 16px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 700;
+      transition: all .15s
+    }
+
+    .submit-btn:hover {
+      background: #00f090;
+      transform: translateY(-1px)
+    }
+
+    /* EDITOR */
+    .editor-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 0
+    }
+
+    #cmEditor {
+      width: 100%;
+      height: 100%
+    }
+
+    #cmEditor .CodeMirror {
+      height: 100%;
+      min-height: 200px
+    }
+
+    #codeEditor {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: none;
+      outline: none;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      resize: none;
+      tab-size: 4;
+      caret-color: var(--accent);
+    }
+
+    .line-numbers {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      padding: 16px 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--muted);
+      text-align: right;
+      padding-right: 8px;
+      pointer-events: none;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .code-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .line-num-col {
+      width: 44px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--muted);
+      text-align: right;
+      padding: 16px 8px 16px 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .editor-area-wrap {
+      flex: 1;
+      overflow: auto;
+      position: relative
+    }
+
+    .editor-area-wrap::-webkit-scrollbar {
+      width: 6px;
+      height: 6px
+    }
+
+    .editor-area-wrap::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px
+    }
+
+    #codeEditor {
+      min-height: 100%;
+      min-width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      outline: none;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      resize: none;
+      tab-size: 4;
+      caret-color: var(--accent);
+      white-space: pre;
+      overflow-wrap: normal;
+      display: block;
+    }
+
+    /* CONSOLE */
+    .console-panel {
+      height: 220px;
+      min-height: 120px;
+      max-height: 60vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* CodeMirror overrides */
+    .CodeMirror {
+      height: 100%;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 14px !important;
+      line-height: 1.7 !important;
+      background: #0d1117 !important;
+    }
+
+    .CodeMirror-scroll {
+      padding: 8px 0
+    }
+
+    .CodeMirror-gutters {
+      background: #0d1117 !important;
+      border-right: 1px solid var(--border) !important
+    }
+
+    .CodeMirror-linenumber {
+      color: var(--muted) !important;
+      padding: 0 10px 0 6px !important
+    }
+
+    .CodeMirror-cursor {
+      border-left: 2px solid var(--accent) !important
+    }
+
+    .CodeMirror-activeline-background {
+      background: rgba(255, 255, 255, .03) !important
+    }
+
+    .CodeMirror-selected {
+      background: rgba(77, 159, 255, .2) !important
+    }
+
+    .CodeMirror-matchingbracket {
+      color: var(--accent) !important;
+      font-weight: bold;
+      outline: 1px solid var(--accent)
+    }
+
+    /* Error line highlight */
+    .cm-error-line {
+      background: rgba(255, 77, 106, .15) !important
+    }
+
+    .cm-error-line-gutter {
+      background: rgba(255, 77, 106, .3) !important;
+      border-left: 3px solid var(--red)
+    }
+
+    .console-header {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .console-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .console-tabs {
+      display: flex;
+      gap: 2px
+    }
+
+    .ctab {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .ctab:hover {
+      color: var(--text);
+      background: var(--surface2)
+    }
+
+    .ctab.active {
+      color: var(--text);
+      background: var(--surface2)
+    }
+
+    .console-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem
+    }
+
+    .console-body::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .console-body::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px
+    }
+
+    .test-case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px
+    }
+
+    .tc-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--muted2);
+      transition: all .15s;
+      text-align: left;
+    }
+
+    .tc-btn:hover,
+    .tc-btn.active {
+      border-color: var(--blue);
+      color: var(--text)
+    }
+
+    .tc-btn.pass {
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    .tc-btn.fail {
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    .tc-detail {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.78rem
+    }
+
+    .tc-row {
+      display: flex;
+      gap: 8px;
+      margin: 3px 0;
+      align-items: flex-start
+    }
+
+    .tc-key {
+      color: var(--muted);
+      min-width: 70px;
+      flex-shrink: 0
+    }
+
+    .tc-val {
+      color: var(--text);
+      font-family: var(--mono)
+    }
+
+    .tc-pass {
+      color: var(--green)
+    }
+
+    .tc-fail {
+      color: var(--red)
+    }
+
+    .output-line {
+      margin: 2px 0;
+      color: var(--text)
+    }
+
+    .output-line.err {
+      color: var(--red)
+    }
+
+    .output-line.ok {
+      color: var(--green)
+    }
+
+    .output-line.info {
+      color: var(--muted2)
+    }
+
+    /* RESULT OVERLAY */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .85);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      display: none;
+    }
+
+    .result-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 36px;
+      text-align: center;
+      max-width: 480px;
+      width: 90%;
+    }
+
+    .result-icon {
+      font-size: 3rem;
+      margin-bottom: 12px
+    }
+
+    .result-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px
+    }
+
+    .result-sub {
+      color: var(--muted2);
+      font-size: 0.9rem;
+      line-height: 1.6
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0
+    }
+
+    .rs {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px
+    }
+
+    .rs-num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: var(--mono)
+    }
+
+    .rs-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px
+    }
+
+    /* FINAL SCOREBOARD */
+    .scoreboard {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 600;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(0, 217, 126, .08) 0%, transparent 60%);
+    }
+
+    .sb-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      margin-bottom: 4px
+    }
+
+    .sb-sub {
+      color: var(--muted2);
+      margin-bottom: 32px;
+      font-size: 0.95rem
+    }
+
+    .sb-table {
+      width: 100%;
+      max-width: 600px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden
+    }
+
+    .sb-row {
+      display: grid;
+      grid-template-columns: 48px 1fr 80px 80px 80px;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sb-row:last-child {
+      border-bottom: none
+    }
+
+    .sb-row.header {
+      background: var(--surface2);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 10px 20px
+    }
+
+    .sb-num {
+      font-weight: 700;
+      color: var(--muted)
+    }
+
+    .sb-qname {
+      font-size: 0.9rem
+    }
+
+    .sb-status {
+      text-align: center
+    }
+
+    .sb-time {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted2);
+      text-align: right
+    }
+
+    .confetti-wrap {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 700
+    }
+
+    /* DRAG RESIZE */
+    .resizer {
+      width: 4px;
+      background: var(--border);
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background .15s
+    }
+
+    .resizer:hover {
+      background: var(--accent)
+    }
+
+    /* HINTS PANEL */
+    .hint-box {
+      background: var(--yellow-dim);
+      border: 1px solid rgba(255, 200, 64, .2);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--yellow)
+    }
+
+    .hint-box .hint-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--yellow);
+      margin-bottom: 4px;
+      font-weight: 600
+    }
+
+    /* KEYBOARD SHORTCUTS */
+    .kbd {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted2)
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn .3s ease
+    }
+
+    /* TOPIC TAGS */
+    .topic-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--muted2);
+      cursor: pointer;
+      transition: all .15s;
+      user-select: none;
+    }
+
+    .topic-tag:hover {
+      border-color: var(--blue);
+      color: var(--blue)
+    }
+
+    .topic-tag.sel-1 {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--green-dim)
+    }
+
+    .topic-tag.sel-2 {
+      border-color: var(--purple);
+      color: var(--purple);
+      background: rgba(168, 85, 247, .12)
+    }
+
+    .topic-tag.sel-3 {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: var(--yellow-dim)
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px
+    }
+
+    /* GENERATING SCREEN */
+    #generating {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 900;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(ellipse at 50% 50%, rgba(0, 217, 126, .06) 0%, transparent 60%);
+    }
+
+    .gen-spinner {
+      width: 56px;
+      height: 56px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .gen-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .gen-log {
+      font-size: 0.82rem;
+      color: var(--muted2);
+      max-width: 400px;
+      text-align: center;
+      line-height: 1.8
+    }
+
+    .gen-step {
+      color: var(--accent);
+      font-weight: 600
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== LOBBY ===== -->
+  <div id="lobby" style="overflow-y:auto">
+    <div style="text-align:center;padding-top:32px">
+      <div class="lobby-title">CodeArena</div>
+      <div class="lobby-sub">AI-generated unique problems • Never repeats • Timed contest</div>
+    </div>
+
+    <div style="width:100%;max-width:720px;margin:24px auto;padding:0 20px 40px">
+
+      <!-- MODE SELECTOR -->
+      <div class="section-label">Mode</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <div class="lobby-opt selected" id="modeAI" onclick="selectMode('ai')">
+          <div class="opt-num" style="font-size:1.5rem">🤖</div>
+          <div style="font-weight:700;margin-top:4px">AI Generated</div>
+          <div class="opt-label">Fresh unique problems every time via Groq</div>
+        </div>
+        <div class="lobby-opt" id="modeBank" onclick="selectMode('bank')">
+          <div class="opt-num" style="font-size:1.5rem">📚</div>
+          <div style="font-weight:700;margin-top:4px">Problem Bank</div>
+          <div class="opt-label">Curated problems, works offline</div>
+        </div>
+      </div>
+
+      <!-- AI KEY WARNING -->
+      <div id="aiKeyWarn"
+        style="background:rgba(255,200,64,.08);border:1px solid rgba(255,200,64,.25);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:0.82rem;color:var(--yellow);display:none">
+        ⚠️ AI mode needs a Groq API key. <span style="text-decoration:underline;cursor:pointer"
+          onclick="openGroqSetup()">Set it here</span> or switch to Problem Bank mode.
+      </div>
+      <div id="groqSetup"
+        style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px">
+        <div class="section-label" style="margin-bottom:8px">Groq API Key — <a href="https://console.groq.com"
+            target="_blank" style="color:var(--blue)">free at console.groq.com</a></div>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="lobbyGroqKey" placeholder="gsk_..."
+            style="flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:8px 12px;border-radius:6px;font-size:0.85rem;outline:none">
+          <button class="run-btn" onclick="saveLobbyKey()">Save</button>
+        </div>
+      </div>
+
+      <!-- TOPIC SELECTOR -->
+      <div class="section-label">Topics <span
+          style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(pick 1–3, AI will blend
+          them)</span></div>
+      <div class="tags-wrap" id="topicTags" style="margin-bottom:6px"></div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:20px" id="topicHint">Select topics → AI generates
+        problems combining those concepts</div>
+
+      <!-- SETTINGS ROW -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+        <div>
+          <div class="section-label">Questions</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div class="lobby-opt selected" style="padding:10px" onclick="selectOpt(this,'qcount',3)">
+              <div class="opt-num" style="font-size:1.3rem">3</div>
+              <div class="opt-label">Sprint</div>
+            </div>
+            <div class="lobby-opt" style="padding:10px" onclick="selectOpt(this,'qcount',5)">
+              <div class="opt-num" style="font-size:1.3rem">5</div>
+              <div class="opt-label">Standard</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Time</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div class="lobby-opt" style="padding:10px" onclick="selectOpt(this,'time',30)">
+              <div class="opt-num" style="font-size:1.3rem">30m</div>
+              <div class="opt-label">Quick</div>
+            </div>
+            <div class="lobby-opt selected" style="padding:10px" onclick="selectOpt(this,'time',60)">
+              <div class="opt-num" style="font-size:1.3rem">60m</div>
+              <div class="opt-label">Standard</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Difficulty</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div class="lobby-opt" style="padding:10px" onclick="selectOpt(this,'difficulty','easy')">
+              <div class="opt-num" style="font-size:1.1rem;color:var(--green)">Easy</div>
+            </div>
+            <div class="lobby-opt selected" style="padding:10px" onclick="selectOpt(this,'difficulty','medium')">
+              <div class="opt-num" style="font-size:1.1rem;color:var(--yellow)">Med</div>
+            </div>
+            <div class="lobby-opt" style="padding:10px" onclick="selectOpt(this,'difficulty','hard')">
+              <div class="opt-num" style="font-size:1.1rem;color:var(--red)">Hard</div>
+            </div>
+            <div class="lobby-opt" style="padding:10px" onclick="selectOpt(this,'difficulty','mixed')">
+              <div class="opt-num" style="font-size:1.1rem">Mix</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Language</div>
+      <div class="lang-row" style="margin-bottom:24px">
+        <button class="lang-btn selected" onclick="selectLang(this,'python')">Python</button>
+        <button class="lang-btn" onclick="selectLang(this,'javascript')">JavaScript</button>
+        <button class="lang-btn" onclick="selectLang(this,'java')">Java</button>
+        <button class="lang-btn" onclick="selectLang(this,'cpp')">C++</button>
+      </div>
+
+      <div style="text-align:center">
+        <button class="start-btn" onclick="startContest()" id="startBtn">⚡ Start Contest</button>
+        <div style="margin-top:14px;font-size:0.75rem;color:var(--muted)"><span class="kbd">Ctrl+Enter</span> Run
+          &nbsp;·&nbsp; <span class="kbd">Ctrl+Shift+Enter</span> Submit &nbsp;·&nbsp; <span class="kbd">Tab</span>
+          Indent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GENERATING SCREEN ===== -->
+  <div id="generating">
+    <div class="gen-spinner"></div>
+    <div class="gen-title">🤖 Generating Your Contest...</div>
+    <div class="gen-log" id="genLog">Warming up AI...</div>
+    <div style="margin-top:24px;font-size:0.75rem;color:var(--muted)">Crafting unique problems just for you</div>
+  </div>
+
+  <!-- ===== ARENA ===== -->
+  <div id="arena">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="tb-logo">⚡ CodeArena</div>
+      <div class="tb-qlist" id="qnumList"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-left:auto;flex-shrink:0">
+        <div class="timer-wrap">
+          <span style="color:var(--muted);font-size:0.75rem">⏱</span>
+          <div class="timer" id="timerDisplay">60:00</div>
+        </div>
+        <div class="score-badge">Score: <span id="scoreDisplay">0</span></div>
+        <button class="end-btn" onclick="confirmEnd()">End Session</button>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="arena-body">
+      <!-- LEFT: PROBLEM -->
+      <div class="left-panel" id="leftPanel">
+        <div class="panel-tabs">
+          <div class="ptab active" onclick="switchPTab(this,'problem')">Problem</div>
+          <div class="ptab" onclick="switchPTab(this,'hints')">Hints</div>
+          <div class="ptab" onclick="switchPTab(this,'notes')">Notes</div>
+        </div>
+        <div class="panel-content" id="problemPane">
+          <!-- problem loads here -->
+        </div>
+        <div class="panel-content" id="hintsPane" style="display:none">
+          <div class="section-label">Hints (costs -5 pts each)</div>
+          <div id="hintsContent"></div>
+        </div>
+        <div class="panel-content" id="notesPane" style="display:none">
+          <div class="section-label">Scratch Notes</div>
+          <textarea id="scratchNotes"
+            style="width:100%;height:300px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-size:0.85rem;resize:none;outline:none;font-family:var(--sans)"
+            placeholder="Jot down your approach, edge cases..."></textarea>
+        </div>
+      </div>
+
+      <!-- RESIZER -->
+      <div class="resizer" id="resizer"></div>
+
+      <!-- RIGHT: EDITOR + CONSOLE -->
+      <div class="right-panel">
+        <div class="editor-header">
+          <select class="lang-sel" id="langSelector" onchange="changeLang()">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+          </select>
+          <div class="editor-actions">
+            <button class="run-btn" onclick="runCode()" title="Ctrl+Enter">▶ Run</button>
+            <button class="submit-btn" onclick="submitCode()" title="Ctrl+Shift+Enter">Submit ✓</button>
+          </div>
+        </div>
+
+        <div class="editor-wrap" id="editorWrap">
+          <div id="cmEditor"></div>
+        </div>
+
+        <!-- CONSOLE VERTICAL RESIZER -->
+        <div id="consoleResizer"
+          style="height:4px;background:var(--border);cursor:row-resize;flex-shrink:0;transition:background .15s"
+          onmouseenter="this.style.background='var(--accent)'" onmouseleave="this.style.background='var(--border)'">
+        </div>
+
+        <!-- CONSOLE -->
+        <div class="console-panel" id="consolePanel">
+          <div class="console-header">
+            <div class="console-tabs">
+              <div class="ctab active" onclick="switchCTab(this,'testcases')">Test Cases</div>
+              <div class="ctab" onclick="switchCTab(this,'output')">Output</div>
+            </div>
+            <div style="margin-left:auto;font-size:0.72rem;color:var(--muted)" id="runStatus"></div>
+          </div>
+          <div class="console-body" id="consoleBody">
+            <div class="output-line info">Select test cases and click Run ▶</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY (per-submit) -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-box fade-in">
+      <div class="result-icon" id="resultIcon">✅</div>
+      <div class="result-title" id="resultTitle">Accepted!</div>
+      <div class="result-sub" id="resultSub">All test cases passed</div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-actions">
+        <button class="run-btn" onclick="closeResult()">Continue</button>
+        <button class="submit-btn" onclick="nextQuestion()" id="nextQBtn">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL SCOREBOARD -->
+  <div class="scoreboard" id="scoreboard">
+    <div class="sb-title">Contest Complete 🏆</div>
+    <div class="sb-sub" id="sbSub"></div>
+    <div class="sb-table" id="sbTable"></div>
+    <div style="display:flex;gap:12px;margin-top:24px">
+      <button class="run-btn" onclick="location.reload()">New Contest</button>
+      <button class="submit-btn" onclick="saveToLeetTrack()">Save to LeetTrack 📊</button>
+    </div>
+    <div class="confetti-wrap" id="confettiWrap"></div>
+  </div>
+
+  <script>
+    // ===== PROBLEM BANK =====
+    const PROBLEMS = [
+      {
+        id: 'two-sum', title: 'Two Sum', difficulty: 'Easy', patterns: ['Array', 'Hash Map'],
+        description: `Given an array of integers <strong>nums</strong> and an integer <strong>target</strong>, return <em>indices</em> of the two numbers such that they add up to target.<br><br>You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the same element twice.<br><br>You can return the answer in any order.`,
+        examples: [
+          {input: 'nums = [2,7,11,15], target = 9', output: '[0,1]', explanation: 'nums[0] + nums[1] = 2 + 7 = 9'},
+          {input: 'nums = [3,2,4], target = 6', output: '[1,2]'},
+          {input: 'nums = [3,3], target = 6', output: '[0,1]'},
+        ],
+        constraints: ['2 ≤ nums.length ≤ 10⁴', '−10⁹ ≤ nums[i] ≤ 10⁹', '−10⁹ ≤ target ≤ 10⁹', 'Only one valid answer exists'],
+        hints: ['Think about what information you need to store as you iterate', 'A hashmap can give O(1) lookups', 'For each element x, check if target-x exists in the map'],
+        testCases: [
+          {input: {nums: [2, 7, 11, 15], target: 9}, expected: [0, 1]},
+          {input: {nums: [3, 2, 4], target: 6}, expected: [1, 2]},
+          {input: {nums: [3, 3], target: 6}, expected: [0, 1]},
+          {input: {nums: [1, 5, 3, 7], target: 8}, expected: [1, 3]},
+        ],
+        starterCode: {
+          python: `def twoSum(nums, target):
+    # Your code here
+    pass
+
+# Test
+print(twoSum([2, 7, 11, 15], 9))`,
+          javascript: `function twoSum(nums, target) {
+    // Your code here
+}
+
+// Test
+console.log(twoSum([2, 7, 11, 15], 9));`,
+          java: `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Your code here
+        return new int[]{};
+    }
+}`,
+          cpp: `class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // Your code here
+        return {};
+    }
+};`,
+        },
+        solution: {
+          python: `def twoSum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target-x], i]\n        seen[x] = i`,
+          javascript: `function twoSum(nums, target) {\n    const map = {};\n    for (let i = 0; i < nums.length; i++) {\n        if (map[target - nums[i]] !== undefined) return [map[target - nums[i]], i];\n        map[nums[i]] = i;\n    }\n}`,
+        },
+        points: 100, timeEst: '15 min',
+        functionName: 'twoSum', evaluate: null
+      },
+      {
+        id: 'valid-parentheses', title: 'Valid Parentheses', difficulty: 'Easy', patterns: ['Stack', 'String'],
+        description: `Given a string <strong>s</strong> containing just the characters <strong>'('</strong>, <strong>')'</strong>, <strong>'{'</strong>, <strong>'}'</strong>, <strong>'['</strong> and <strong>']'</strong>, determine if the input string is valid.<br><br>An input string is valid if:<br>1. Open brackets must be closed by the same type of brackets.<br>2. Open brackets must be closed in the correct order.<br>3. Every close bracket has a corresponding open bracket of the same type.`,
+        examples: [
+          {input: "s = \"()\"", output: 'true'},
+          {input: "s = \"()[]{}\"", output: 'true'},
+          {input: "s = \"(]\"", output: 'false'},
+        ],
+        constraints: ['1 ≤ s.length ≤ 10⁴', 's consists of parentheses only'],
+        hints: ['Think about what data structure handles "last in, first out"', 'Use a stack — push open brackets, pop and check on close brackets', 'Empty stack at end means valid'],
+        testCases: [
+          {input: {s: '()'}, expected: true},
+          {input: {s: '()[]{}'}, expected: true},
+          {input: {s: '(]'}, expected: false},
+          {input: {s: '([)]'}, expected: false},
+          {input: {s: '{[]}'}, expected: true},
+        ],
+        starterCode: {
+          python: `def isValid(s):
+    # Your code here
+    pass
+
+print(isValid("()[]{}"))`,
+          javascript: `function isValid(s) {
+    // Your code here
+}
+
+console.log(isValid("()[]{}"));`,
+          java: `class Solution {\n    public boolean isValid(String s) {\n        // Your code here\n        return false;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    bool isValid(string s) {\n        // Your code here\n        return false;\n    }\n};`,
+        },
+        solution: {python: `def isValid(s):\n    stack=[]\n    m={')':'(',']':'[','}':'{'}\n    for c in s:\n        if c in '([{': stack.append(c)\n        elif not stack or stack[-1]!=m[c]: return False\n        else: stack.pop()\n    return not stack`},
+        points: 100, timeEst: '10 min',
+        functionName: 'isValid', evaluate: null
+      },
+      {
+        id: 'best-time-stocks', title: 'Best Time to Buy and Sell Stock', difficulty: 'Easy', patterns: ['Array', 'Greedy'],
+        description: `You are given an array <strong>prices</strong> where prices[i] is the price of a given stock on the i-th day.<br><br>You want to maximize your profit by choosing a <strong>single day</strong> to buy one stock and choosing a <strong>different day in the future</strong> to sell that stock.<br><br>Return the maximum profit you can achieve from this transaction. If you cannot achieve any profit, return <strong>0</strong>.`,
+        examples: [
+          {input: 'prices = [7,1,5,3,6,4]', output: '5', explanation: 'Buy on day 2 (price=1), sell on day 5 (price=6). Profit = 6-1 = 5.'},
+          {input: 'prices = [7,6,4,3,1]', output: '0', explanation: 'No transactions done, max profit = 0.'},
+        ],
+        constraints: ['1 ≤ prices.length ≤ 10⁵', '0 ≤ prices[i] ≤ 10⁴'],
+        hints: ['Track the minimum price seen so far', 'At each step, calculate profit if you sold today', 'No need for nested loops — one pass is enough'],
+        testCases: [
+          {input: {prices: [7, 1, 5, 3, 6, 4]}, expected: 5},
+          {input: {prices: [7, 6, 4, 3, 1]}, expected: 0},
+          {input: {prices: [1, 2]}, expected: 1},
+          {input: {prices: [2, 4, 1]}, expected: 2},
+        ],
+        starterCode: {
+          python: `def maxProfit(prices):
+    # Your code here
+    pass
+
+print(maxProfit([7, 1, 5, 3, 6, 4]))`,
+          javascript: `function maxProfit(prices) {
+    // Your code here
+}
+
+console.log(maxProfit([7, 1, 5, 3, 6, 4]));`,
+          java: `class Solution {\n    public int maxProfit(int[] prices) {\n        // Your code here\n        return 0;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    int maxProfit(vector<int>& prices) {\n        // Your code here\n        return 0;\n    }\n};`,
+        },
+        solution: {python: `def maxProfit(prices):\n    mn,res=prices[0],0\n    for p in prices:\n        mn=min(mn,p);res=max(res,p-mn)\n    return res`},
+        points: 100, timeEst: '12 min',
+        functionName: 'maxProfit', evaluate: null
+      },
+      {
+        id: 'climbing-stairs', title: 'Climbing Stairs', difficulty: 'Easy', patterns: ['Dynamic Programming', 'Math'],
+        description: `You are climbing a staircase. It takes <strong>n</strong> steps to reach the top.<br><br>Each time you can either climb <strong>1</strong> or <strong>2</strong> steps. In how many distinct ways can you climb to the top?`,
+        examples: [
+          {input: 'n = 2', output: '2', explanation: '1+1 or 2'},
+          {input: 'n = 3', output: '3', explanation: '1+1+1, 1+2, or 2+1'},
+        ],
+        constraints: ['1 ≤ n ≤ 45'],
+        hints: ['Think about smaller subproblems — how many ways to reach step n-1 and n-2?', 'This is essentially the Fibonacci sequence', 'dp[n] = dp[n-1] + dp[n-2]'],
+        testCases: [
+          {input: {n: 2}, expected: 2},
+          {input: {n: 3}, expected: 3},
+          {input: {n: 5}, expected: 8},
+          {input: {n: 10}, expected: 89},
+        ],
+        starterCode: {
+          python: `def climbStairs(n):
+    # Your code here
+    pass
+
+print(climbStairs(5))`,
+          javascript: `function climbStairs(n) {
+    // Your code here
+}
+
+console.log(climbStairs(5));`,
+          java: `class Solution {\n    public int climbStairs(int n) {\n        // Your code here\n        return 0;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    int climbStairs(int n) {\n        // Your code here\n        return 0;\n    }\n};`,
+        },
+        solution: {python: `def climbStairs(n):\n    a,b=1,1\n    for _ in range(n-1):a,b=b,a+b\n    return b`},
+        points: 100, timeEst: '8 min',
+        functionName: 'climbStairs', evaluate: null
+      },
+      {
+        id: 'max-subarray', title: 'Maximum Subarray', difficulty: 'Medium', patterns: ['Array', 'Dynamic Programming', 'Divide & Conquer'],
+        description: `Given an integer array <strong>nums</strong>, find the <strong>subarray</strong> with the largest sum, and return its sum.<br><br>A <strong>subarray</strong> is a contiguous non-empty sequence of elements within an array.`,
+        examples: [
+          {input: 'nums = [-2,1,-3,4,-1,2,1,-5,4]', output: '6', explanation: '[4,-1,2,1] has the largest sum = 6.'},
+          {input: 'nums = [1]', output: '1'},
+          {input: 'nums = [5,4,-1,7,8]', output: '23'},
+        ],
+        constraints: ['1 ≤ nums.length ≤ 10⁵', '-10⁴ ≤ nums[i] ≤ 10⁴'],
+        hints: ["Kadane's Algorithm: track current subarray sum", "If current sum goes negative, reset to 0 (start fresh)", 'Keep track of the maximum seen so far'],
+        testCases: [
+          {input: {nums: [-2, 1, -3, 4, -1, 2, 1, -5, 4]}, expected: 6},
+          {input: {nums: [1]}, expected: 1},
+          {input: {nums: [5, 4, -1, 7, 8]}, expected: 23},
+          {input: {nums: [-1, -2, -3]}, expected: -1},
+        ],
+        starterCode: {
+          python: `def maxSubArray(nums):
+    # Your code here
+    pass
+
+print(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))`,
+          javascript: `function maxSubArray(nums) {
+    // Your code here
+}
+
+console.log(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));`,
+          java: `class Solution {\n    public int maxSubArray(int[] nums) {\n        // Your code here\n        return 0;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    int maxSubArray(vector<int>& nums) {\n        // Your code here\n        return 0;\n    }\n};`,
+        },
+        solution: {python: `def maxSubArray(nums):\n    cur=res=nums[0]\n    for n in nums[1:]:\n        cur=max(n,cur+n);res=max(res,cur)\n    return res`},
+        points: 150, timeEst: '15 min',
+        functionName: 'maxSubArray', evaluate: null
+      },
+      {
+        id: 'contains-duplicate', title: 'Contains Duplicate', difficulty: 'Easy', patterns: ['Array', 'Hash Map'],
+        description: `Given an integer array <strong>nums</strong>, return <strong>true</strong> if any value appears <strong>at least twice</strong> in the array, and return <strong>false</strong> if every element is distinct.`,
+        examples: [
+          {input: 'nums = [1,2,3,1]', output: 'true'},
+          {input: 'nums = [1,2,3,4]', output: 'false'},
+          {input: 'nums = [1,1,1,3,3,4,3,2,4,2]', output: 'true'},
+        ],
+        constraints: ['1 ≤ nums.length ≤ 10⁵', '-10⁹ ≤ nums[i] ≤ 10⁹'],
+        hints: ['A set only stores unique elements', 'Compare the length of the set vs original array'],
+        testCases: [
+          {input: {nums: [1, 2, 3, 1]}, expected: true},
+          {input: {nums: [1, 2, 3, 4]}, expected: false},
+          {input: {nums: [1, 1, 1, 3, 3, 4]}, expected: true},
+        ],
+        starterCode: {
+          python: `def containsDuplicate(nums):
+    # Your code here
+    pass
+
+print(containsDuplicate([1, 2, 3, 1]))`,
+          javascript: `function containsDuplicate(nums) {
+    // Your code here
+}
+
+console.log(containsDuplicate([1, 2, 3, 1]));`,
+          java: `class Solution {\n    public boolean containsDuplicate(int[] nums) {\n        return false;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    bool containsDuplicate(vector<int>& nums) {\n        return false;\n    }\n};`,
+        },
+        solution: {python: `def containsDuplicate(nums):\n    return len(set(nums))!=len(nums)`},
+        points: 80, timeEst: '5 min',
+        functionName: 'containsDuplicate', evaluate: null
+      },
+      {
+        id: 'reverse-linked-list', title: 'Reverse Linked List', difficulty: 'Easy', patterns: ['Linked List'],
+        description: `Given the <strong>head</strong> of a singly linked list, reverse the list, and return the reversed list's head.<br><br>For this problem, the list is represented as an array. Return the reversed array.`,
+        examples: [
+          {input: 'head = [1,2,3,4,5]', output: '[5,4,3,2,1]'},
+          {input: 'head = [1,2]', output: '[2,1]'},
+        ],
+        constraints: ['0 ≤ nodes ≤ 5000', '-5000 ≤ Node.val ≤ 5000'],
+        hints: ['Use three pointers: prev, curr, next', 'Iteratively reverse each pointer direction', 'Or think recursively'],
+        testCases: [
+          {input: {head: [1, 2, 3, 4, 5]}, expected: [5, 4, 3, 2, 1]},
+          {input: {head: [1, 2]}, expected: [2, 1]},
+          {input: {head: [1]}, expected: [1]},
+        ],
+        starterCode: {
+          python: `def reverseList(head):
+    # head is given as a list, return reversed list
+    pass
+
+print(reverseList([1, 2, 3, 4, 5]))`,
+          javascript: `function reverseList(head) {
+    // head is given as an array, return reversed array
+}
+
+console.log(reverseList([1, 2, 3, 4, 5]));`,
+          java: `class Solution {\n    public int[] reverseList(int[] head) {\n        return new int[]{};\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    vector<int> reverseList(vector<int>& head) {\n        return {};\n    }\n};`,
+        },
+        solution: {python: `def reverseList(head):\n    return head[::-1]`},
+        points: 100, timeEst: '10 min',
+        functionName: 'reverseList', evaluate: null
+      },
+      {
+        id: 'longest-common-prefix', title: 'Longest Common Prefix', difficulty: 'Easy', patterns: ['String', 'Array'],
+        description: `Write a function to find the longest common prefix string amongst an array of strings.<br><br>If there is no common prefix, return an empty string <strong>""</strong>.`,
+        examples: [
+          {input: 'strs = ["flower","flow","flight"]', output: '"fl"'},
+          {input: 'strs = ["dog","racecar","car"]', output: '""', explanation: 'No common prefix'},
+        ],
+        constraints: ['1 ≤ strs.length ≤ 200', '0 ≤ strs[i].length ≤ 200', 'strs[i] consists only of lowercase letters'],
+        hints: ['Vertical scanning: compare char by char across all strings', 'Or sort and compare only first and last strings'],
+        testCases: [
+          {input: {strs: ['flower', 'flow', 'flight']}, expected: 'fl'},
+          {input: {strs: ['dog', 'racecar', 'car']}, expected: ''},
+          {input: {strs: ['interview', 'interact', 'internal']}, expected: 'inter'},
+        ],
+        starterCode: {
+          python: `def longestCommonPrefix(strs):
+    # Your code here
+    pass
+
+print(longestCommonPrefix(["flower","flow","flight"]))`,
+          javascript: `function longestCommonPrefix(strs) {
+    // Your code here
+}
+
+console.log(longestCommonPrefix(["flower","flow","flight"]));`,
+          java: `class Solution {\n    public String longestCommonPrefix(String[] strs) {\n        return "";\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    string longestCommonPrefix(vector<string>& strs) {\n        return "";\n    }\n};`,
+        },
+        solution: {python: `def longestCommonPrefix(strs):\n    p=strs[0]\n    for s in strs[1:]:\n        while not s.startswith(p):p=p[:-1]\n    return p`},
+        points: 100, timeEst: '10 min',
+        functionName: 'longestCommonPrefix', evaluate: null
+      },
+      {
+        id: '3sum', title: '3Sum', difficulty: 'Medium', patterns: ['Array', 'Two Pointers', 'Sorting'],
+        description: `Given an integer array <strong>nums</strong>, return all the triplets <strong>[nums[i], nums[j], nums[k]]</strong> such that i ≠ j, i ≠ k, and j ≠ k, and nums[i] + nums[j] + nums[k] == 0.<br><br>Notice that the solution set must not contain duplicate triplets.`,
+        examples: [
+          {input: 'nums = [-1,0,1,2,-1,-4]', output: '[[-1,-1,2],[-1,0,1]]'},
+          {input: 'nums = [0,1,1]', output: '[]'},
+          {input: 'nums = [0,0,0]', output: '[[0,0,0]]'},
+        ],
+        constraints: ['3 ≤ nums.length ≤ 3000', '-10⁵ ≤ nums[i] ≤ 10⁵'],
+        hints: ['Sort the array first', 'Fix one element, use two pointers for the rest', 'Skip duplicates to avoid duplicate triplets'],
+        testCases: [
+          {input: {nums: [-1, 0, 1, 2, -1, -4]}, expected: [[-1, -1, 2], [-1, 0, 1]]},
+          {input: {nums: [0, 0, 0]}, expected: [[0, 0, 0]]},
+          {input: {nums: [0, 1, 1]}, expected: []},
+        ],
+        starterCode: {
+          python: `def threeSum(nums):
+    # Your code here
+    pass
+
+print(threeSum([-1, 0, 1, 2, -1, -4]))`,
+          javascript: `function threeSum(nums) {
+    // Your code here
+}
+
+console.log(threeSum([-1, 0, 1, 2, -1, -4]));`,
+          java: `class Solution {\n    public List<List<Integer>> threeSum(int[] nums) {\n        return new ArrayList<>();\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& nums) {\n        return {};\n    }\n};`,
+        },
+        solution: {python: `def threeSum(nums):\n    nums.sort();res=[]\n    for i in range(len(nums)-2):\n        if i>0 and nums[i]==nums[i-1]:continue\n        l,r=i+1,len(nums)-1\n        while l<r:\n            s=nums[i]+nums[l]+nums[r]\n            if s==0:res.append([nums[i],nums[l],nums[r]]);l+=1;r-=1\n            elif s<0:l+=1\n            else:r-=1\n    return res`},
+        points: 200, timeEst: '20 min',
+        functionName: 'threeSum', evaluate: null
+      },
+      {
+        id: 'binary-search', title: 'Binary Search', difficulty: 'Easy', patterns: ['Binary Search', 'Array'],
+        description: `Given an array of integers <strong>nums</strong> which is sorted in ascending order, and an integer <strong>target</strong>, write a function to search target in nums.<br><br>If target exists, return its index. Otherwise, return <strong>-1</strong>.<br><br>You must write an algorithm with <strong>O(log n)</strong> runtime complexity.`,
+        examples: [
+          {input: 'nums = [-1,0,3,5,9,12], target = 9', output: '4', explanation: '9 exists at index 4'},
+          {input: 'nums = [-1,0,3,5,9,12], target = 2', output: '-1', explanation: '2 does not exist'},
+        ],
+        constraints: ['1 ≤ nums.length ≤ 10⁴', '-10⁴ < nums[i], target < 10⁴', 'All integers in nums are unique', 'nums is sorted in ascending order'],
+        hints: ['Maintain left and right pointers', 'Check the middle element', 'Shrink the search space by half each time'],
+        testCases: [
+          {input: {nums: [-1, 0, 3, 5, 9, 12], target: 9}, expected: 4},
+          {input: {nums: [-1, 0, 3, 5, 9, 12], target: 2}, expected: -1},
+          {input: {nums: [5], target: 5}, expected: 0},
+          {input: {nums: [1, 3, 5, 7, 9], target: 3}, expected: 1},
+        ],
+        starterCode: {
+          python: `def search(nums, target):
+    # Your code here
+    pass
+
+print(search([-1, 0, 3, 5, 9, 12], 9))`,
+          javascript: `function search(nums, target) {
+    // Your code here
+}
+
+console.log(search([-1, 0, 3, 5, 9, 12], 9));`,
+          java: `class Solution {\n    public int search(int[] nums, int target) {\n        return -1;\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    int search(vector<int>& nums, int target) {\n        return -1;\n    }\n};`,
+        },
+        solution: {python: `def search(nums,target):\n    l,r=0,len(nums)-1\n    while l<=r:\n        m=(l+r)//2\n        if nums[m]==target:return m\n        elif nums[m]<target:l=m+1\n        else:r=m-1\n    return -1`},
+        points: 100, timeEst: '10 min',
+        functionName: 'search', evaluate: null
+      },
+    ];
+
+    // ===== TOPICS =====
+    const ALL_TOPICS = [
+      'Array', 'Two Pointers', 'Sliding Window', 'Binary Search',
+      'Stack', 'Monotonic Stack', 'Queue', 'Heap',
+      'Hash Map', 'Linked List', 'Tree', 'BST',
+      'Graph', 'BFS', 'DFS', 'Backtracking',
+      'Dynamic Programming', 'Greedy', 'Divide & Conquer',
+      'Math', 'Bit Manipulation', 'String', 'Trie', 'Union Find'
+    ];
+    let selectedTopics = [];
+
+    // ===== STATE =====
+    let config = {qcount: 3, time: 60, lang: 'python', difficulty: 'medium', mode: 'ai'};
+    let state = {
+      questions: [], currentQ: 0,
+      codes: {}, statuses: {}, hintsUsed: {},
+      timeLeft: 0, timerInterval: null,
+      score: 0, startTime: null,
+      qTimes: {},
+      activeTCIndex: 0,
+      currentPane: 'testcases',
+      solved: 0,
+    };
+
+    // ===== LOBBY =====
+    function initLobby() {
+      // render topic tags
+      const wrap = document.getElementById('topicTags');
+      wrap.innerHTML = ALL_TOPICS.map(t => '<span class="topic-tag" onclick="toggleTopic(this,\'' + t + '\')">' + t + '</span>').join('');
+      // load saved groq key
+      const saved = localStorage.getItem('lc_groq_key') || '';
+      if (saved) document.getElementById('lobbyGroqKey').value = saved;
+      updateStartBtn();
+    }
+
+    function toggleTopic(el, topic) {
+      if (selectedTopics.includes(topic)) {
+        selectedTopics = selectedTopics.filter(t => t !== topic);
+        el.className = 'topic-tag';
+      } else {
+        if (selectedTopics.length >= 3) {
+          // deselect oldest
+          const oldest = selectedTopics.shift();
+          document.querySelectorAll('.topic-tag').forEach(t => {if (t.textContent === oldest) t.className = 'topic-tag';});
+        }
+        selectedTopics.push(topic);
+        el.className = 'topic-tag sel-' + selectedTopics.length;
+      }
+      // recolor all selected in order
+      selectedTopics.forEach((t, i) => {
+        document.querySelectorAll('.topic-tag').forEach(el => {if (el.textContent === t) el.className = 'topic-tag sel-' + (i + 1);});
+      });
+      const hint = document.getElementById('topicHint');
+      if (selectedTopics.length === 0) hint.textContent = 'Select topics → AI generates problems combining those concepts';
+      else if (selectedTopics.length === 1) hint.textContent = '✅ ' + selectedTopics[0] + ' selected — add 1-2 more to blend concepts';
+      else hint.textContent = '✅ AI will blend: ' + selectedTopics.join(' + ');
+      updateStartBtn();
+    }
+
+    function selectMode(mode) {
+      config.mode = mode;
+      document.getElementById('modeAI').classList.toggle('selected', mode === 'ai');
+      document.getElementById('modeBank').classList.toggle('selected', mode === 'bank');
+      const warn = document.getElementById('aiKeyWarn');
+      if (mode === 'ai') {
+        const key = localStorage.getItem('lc_groq_key') || '';
+        warn.style.display = key ? 'none' : 'block';
+      } else {
+        warn.style.display = 'none';
+        document.getElementById('groqSetup').style.display = 'none';
+      }
+      updateStartBtn();
+    }
+
+    function openGroqSetup() {
+      document.getElementById('groqSetup').style.display = 'block';
+    }
+
+    function saveLobbyKey() {
+      const k = document.getElementById('lobbyGroqKey').value.trim();
+      if (k) {
+        localStorage.setItem('lc_groq_key', k);
+        document.getElementById('aiKeyWarn').style.display = 'none';
+        document.getElementById('groqSetup').style.display = 'none';
+        updateStartBtn();
+      }
+    }
+
+    function updateStartBtn() {
+      const btn = document.getElementById('startBtn');
+      if (config.mode === 'ai' && selectedTopics.length === 0) {
+        btn.textContent = '← Pick at least 1 topic';
+        btn.style.opacity = '0.5';
+      } else {
+        btn.textContent = '⚡ Start Contest';
+        btn.style.opacity = '1';
+      }
+    }
+
+    function selectOpt(el, key, val) {
+      const siblings = el.parentElement.querySelectorAll('.lobby-opt');
+      siblings.forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      config[key] = val;
+    }
+    function selectLang(el, val) {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      config.lang = val;
+    }
+
+    function pickProblems() {
+      let pool = [...PROBLEMS];
+      if (config.difficulty === 'easy') pool = pool.filter(p => p.difficulty === 'Easy');
+      else if (config.difficulty === 'medium') pool = pool.filter(p => p.difficulty !== 'Hard');
+      else if (config.difficulty === 'hard') pool = pool.filter(p => p.difficulty === 'Hard' || p.difficulty === 'Medium');
+      if (selectedTopics.length > 0) pool = pool.filter(p => (p.patterns || []).some(pt => selectedTopics.includes(pt)));
+      if (!pool.length) pool = [...PROBLEMS]; // fallback
+      pool = pool.sort(() => Math.random() - .5);
+      return pool.slice(0, config.qcount);
+    }
+
+    // ===== AI QUESTION GENERATION =====
+    async function generateQuestionsWithAI() {
+      const key = localStorage.getItem('lc_groq_key') || '';
+      if (!key) throw new Error('No Groq key');
+
+      const topics = selectedTopics.length > 0 ? selectedTopics : ALL_TOPICS.sort(() => Math.random() - .5).slice(0, 2);
+      const diffLabel = {easy: 'Easy', medium: 'Medium', hard: 'Hard', mixed: 'Medium/Hard mix'}[config.difficulty] || 'Medium';
+      const questions = [];
+
+      for (let i = 0; i < config.qcount; i++) {
+        // pick 1-2 topics for this question
+        const shuffle = [...topics].sort(() => Math.random() - .5);
+        const combo = shuffle.slice(0, Math.min(2, shuffle.length));
+
+        let generated = false;
+        let attempts = 0;
+        while (!generated && attempts < 3) {
+          attempts++;
+          if (attempts > 1) updateGenLog('Retrying problem ' + (i + 1) + '... (attempt ' + attempts + ')');
+          else updateGenLog('Generating problem ' + (i + 1) + '/' + config.qcount + '... (' + combo.join(' + ') + ')');
+
+          const prompt = `You are a technical interview question creator. Create ONE original coding problem that:
+- Combines these concepts: ${combo.join(' + ')}
+- Difficulty: ${diffLabel}
+- MUST NOT be an exact LeetCode problem (be creative, change the scenario)
+- Should feel like a real interview question that tests deep understanding
+- Has a unique real-world scenario (not just "given an array...")
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "title": "Problem title here",
+  "difficulty": "${diffLabel === 'Medium/Hard mix' ? (i % 2 === 0 ? 'Medium' : 'Hard') : diffLabel}",
+  "patterns": ${JSON.stringify(combo)},
+  "description": "Full problem description with <strong> for emphasis. Use <br><br> for paragraphs.",
+  "examples": [
+    {"input": "param = value, param2 = value2", "output": "result", "explanation": "why"},
+    {"input": "param = value", "output": "result"}
+  ],
+  "constraints": ["constraint 1", "constraint 2", "constraint 3"],
+  "hints": ["hint 1 - vague", "hint 2 - more specific", "hint 3 - almost the approach"],
+  "testCases": [
+    {"input": {"param": value}, "expected": result},
+    {"input": {"param": value2}, "expected": result2},
+    {"input": {"param": value3}, "expected": result3},
+    {"input": {"param": value4}, "expected": result4}
+  ],
+  "starterPython": "def functionName(param):\n    # Your code here\n    pass",
+  "starterJS": "function functionName(param) {\n    // Your code here\n}",
+  "starterJava": "class Solution {\n    public int functionName(int[] param) {\n        // Your code here\n        return 0;\n    }\n}",
+  "functionName": "functionName",
+  "points": ${diffLabel === 'Easy' ? 100 : diffLabel === 'Medium' ? 150 : 200},
+  "timeEst": "${diffLabel === 'Easy' ? '10-15 min' : diffLabel === 'Medium' ? '15-25 min' : '25-35 min'}"
+}
+
+CRITICAL RULES:
+1. VERIFY each testCase by manually tracing your algorithm step by step before setting "expected"
+2. starterJava MUST have exactly: public <ReturnType> <methodName>(<ParamType> param,...) — no main method, no Scanner
+3. starterPython and starterJS: use \n for newlines (literal backslash-n), NOT actual line breaks
+4. No unescaped quotes or control characters in any string value
+5. functionName must match the method name in all starter code variants exactly
+6. Return ONLY the JSON object, nothing else`;
+
+          try {
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
+              body: JSON.stringify({
+                model: localStorage.getItem('lc_groq_model') || 'llama-3.3-70b-versatile',
+                messages: [{role: 'user', content: prompt}],
+                max_tokens: 2000, temperature: 0.85
+              })
+            });
+
+            if (!res.ok) {const e = await res.json(); throw new Error(e.error?.message || 'Groq error');}
+            const data = await res.json();
+            let text = data.choices[0].message.content.trim();
+
+            // extract JSON block
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) throw new Error('AI returned invalid format');
+
+            // Sanitize: fix bad control characters inside JSON string values
+            // Strategy: parse with a robust cleaner
+            let rawJson = jsonMatch[0];
+
+            // Remove actual newlines/tabs inside string values (the main cause of "bad control character")
+            // We do this by replacing control chars that appear inside quoted strings
+            rawJson = rawJson.replace(/[\u0000-\u001F\u007F]/g, function (ch) {
+              // Allow standard JSON escape sequences
+              const safe = {'\n': '\\n', '\r': '\\r', '\t': '\\t', '\b': '\\b', '\f': '\\f'};
+              return safe[ch] || '';
+            });
+
+            let q;
+            try {
+              q = JSON.parse(rawJson);
+            } catch (e) {
+              // Second attempt: extract just the fields we need manually
+              console.warn('JSON parse failed, attempting field extraction:', e.message);
+              q = extractFieldsFromText(text);
+              if (!q) throw new Error('Could not parse AI response: ' + e.message);
+            }
+
+            // Convert to our problem format
+            try {
+              questions.push({
+                id: 'ai-' + Date.now() + '-' + i,
+                title: q.title || 'Challenge ' + (i + 1),
+                difficulty: q.difficulty || 'Medium',
+                patterns: q.patterns || combo,
+                description: q.description || 'Solve the problem.',
+                examples: Array.isArray(q.examples) ? q.examples : [{input: 'See description', output: 'See description'}],
+                constraints: Array.isArray(q.constraints) ? q.constraints : ['1 ≤ n ≤ 10⁴'],
+                hints: Array.isArray(q.hints) ? q.hints : ['Think step by step', 'Consider edge cases'],
+                testCases: Array.isArray(q.testCases) && q.testCases.length ? q.testCases : [{input: {n: 1}, expected: 1}],
+                starterCode: {
+                  python: (q.starterPython || 'def solve(n):\n    # Your code here\n    pass').replace(/\\n/g, '\n'),
+                  javascript: (q.starterJS || 'function solve(n) {\n    // Your code here\n}').replace(/\\n/g, '\n'),
+                  java: (q.starterJava || 'class Solution {\n    public int solve(int n) {\n        // Your code here\n        return 0;\n    }\n}').replace(/\\n/g, '\n'),
+                  cpp: 'class Solution {\npublic:\n    int solve(int n) {\n        // Your code here\n        return 0;\n    }\n};'
+                },
+                points: q.points || 150,
+                timeEst: q.timeEst || '15-20 min',
+                aiGenerated: true,
+                functionName: q.functionName || 'solve',
+                evaluate: (function (fn) {return function (code, lang, tc) {return evalAIQuestion(code, lang, tc, fn);};})(q.functionName || 'solve')
+              });
+              generated = true;
+            } catch (pushErr) {
+              console.warn('Push failed on attempt ' + attempts + ':', pushErr);
+              if (attempts >= 3) throw pushErr;
+            }
+          } catch (fetchOrParseErr) {
+            console.warn('Generation attempt ' + attempts + ' failed:', fetchOrParseErr.message);
+            if (attempts >= 3) throw fetchOrParseErr;
+            // will retry via while loop
+          }
+        } // end while(!generated)
+      } // end for loop
+      return questions;
+    }
+
+    // Fallback: extract key fields from messy AI text if JSON.parse fails
+    function extractFieldsFromText(text) {
+      try {
+        // Try to fix common issues: unescaped newlines inside string values
+        // Replace literal newlines between quotes with \n
+        let fixed = text.replace(/("(?:[^"\\]|\\.)*")/g, function (match) {
+          return match.replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t');
+        });
+        const m = fixed.match(/\{[\s\S]*\}/);
+        if (m) return JSON.parse(m[0]);
+      } catch (e) { }
+
+      // Last resort: build a minimal problem object from whatever we can parse
+      const titleM = text.match(/"title"\s*:\s*"([^"]+)"/);
+      const diffM = text.match(/"difficulty"\s*:\s*"([^"]+)"/);
+      const descM = text.match(/"description"\s*:\s*"([\s\S]{10,500})"/);
+      const fnM = text.match(/"functionName"\s*:\s*"([^"]+)"/);
+
+      if (!titleM) return null;
+
+      return {
+        title: titleM ? titleM[1] : 'Coding Challenge',
+        difficulty: diffM ? diffM[1] : 'Medium',
+        patterns: ['Array'],
+        description: descM ? descM[1].replace(/\\n/g, '<br>') : 'Solve the problem as described.',
+        examples: [{input: 'See description', output: 'See description'}],
+        constraints: ['1 ≤ n ≤ 10⁴'],
+        hints: ['Think about the brute force first', 'Can you optimize with a data structure?'],
+        testCases: [{input: {n: 5}, expected: 5}],
+        starterPython: 'def solve(n):\n    # Your code here\n    pass\n\nprint(solve(5))',
+        starterJS: 'function solve(n) {\n    // Your code here\n}\n\nconsole.log(solve(5));',
+        functionName: fnM ? fnM[1] : 'solve',
+        points: 150,
+        timeEst: '15-20 min'
+      };
+    }
+
+    function evalAIQuestion(code, lang, tc, fnName) {
+      if (lang === 'python') {
+        return evalPython(code, fnName, Object.values(tc.input), tc.expected);
+      }
+      if (lang === 'javascript') {
+        try {
+          const fn = new Function([], '"use strict"; ' + code + '\nreturn ' + fnName + ';')();
+          if (typeof fn !== 'function') return {pass: false, result: 'Function "' + fnName + '" not found'};
+          const result = fn(...Object.values(tc.input));
+          return {pass: deepEqual(result, tc.expected), result};
+        } catch (e) {return {pass: false, result: e.message, error: true};}
+      }
+      // Java/C++ - simulate
+      return simulateSolution(fnName, Object.values(tc.input), tc.expected);
+    }
+
+    function updateGenLog(msg) {
+      const el = document.getElementById('genLog');
+      if (el) el.innerHTML = '<span class="gen-step">' + msg + '</span>';
+    }
+
+    async function startContest() {
+      if (config.mode === 'ai' && selectedTopics.length === 0) {alert('Please select at least 1 topic!'); return;}
+
+      if (config.mode === 'ai') {
+        const key = localStorage.getItem('lc_groq_key') || '';
+        if (!key) {alert('Please set your Groq API key first!'); openGroqSetup(); return;}
+
+        document.getElementById('lobby').style.display = 'none';
+        document.getElementById('generating').style.display = 'flex';
+
+        try {
+          const aiQuestions = await generateQuestionsWithAI();
+          state.questions = aiQuestions;
+        } catch (e) {
+          document.getElementById('generating').style.display = 'none';
+          document.getElementById('lobby').style.display = 'flex';
+          alert('AI generation failed: ' + e.message + '\n\nTry switching to Problem Bank mode or check your API key.');
+          return;
+        }
+        document.getElementById('generating').style.display = 'none';
+      } else {
+        state.questions = pickProblems();
+        if (!state.questions.length) {alert('Not enough problems!'); return;}
+      }
+
+      state.currentQ = 0;
+      state.codes = {}; state.statuses = {}; state.hintsUsed = {}; state.score = 0; state.solved = 0;
+      state.timeLeft = config.time * 60;
+      state.startTime = Date.now();
+      state.questions.forEach((q, i) => {state.statuses[i] = 'unattempted'; state.qTimes[i] = 0;});
+
+      document.getElementById('langSelector').value = config.lang;
+      document.getElementById('arena').style.display = 'flex';
+
+      // setupEditor FIRST — creates CodeMirror instance (cm) before loadQuestion needs it
+      setupEditor();
+      renderQNums();
+      // Tiny delay so CodeMirror fully mounts into DOM before we setValue()
+      setTimeout(function () {
+        loadQuestion(0);
+        startTimer();
+        if (cm) cm.refresh();
+      }, 50);
+    }
+
+    // ===== TIMER =====
+    function startTimer() {
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        state.qTimes[state.currentQ] = (state.qTimes[state.currentQ] || 0) + 1;
+        updateTimerDisplay();
+        if (state.timeLeft <= 0) {clearInterval(state.timerInterval); endContest();}
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.timeLeft / 60);
+      const s = state.timeLeft % 60;
+      const display = `${m}:${s.toString().padStart(2, '0')}`;
+      const el = document.getElementById('timerDisplay');
+      el.textContent = display;
+      el.className = 'timer';
+      if (state.timeLeft < 120) el.className = 'timer danger';
+      else if (state.timeLeft < 300) el.className = 'timer warning';
+    }
+
+    // ===== QUESTION =====
+    function loadQuestion(idx) {
+      // save current code
+      if (state.currentQ !== undefined)
+        state.codes[`${state.currentQ}_${config.lang}`] = cm.getValue();
+
+      state.currentQ = idx;
+
+      const q = state.questions[idx];
+      renderQNums();
+
+      // Problem pane
+      let html = `<div class="fade-in">
+    <div class="q-title">${idx + 1}. ${q.title}</div>
+    <div class="q-meta">
+      <span class="diff-tag diff-${q.difficulty.toLowerCase()}">${q.difficulty}</span>
+      ${q.patterns.map(p => `<span class="pattern-chip">${p}</span>`).join('')}
+      <span style="color:var(--muted);font-size:0.72rem;margin-left:auto">⏱ ~${q.timeEst} · ${q.points} pts</span>
+    </div>
+    <div class="q-body">${q.description}</div>`;
+
+      q.examples.forEach((ex, i) => {
+        html += `<div class="example-box">
+      <div class="ex-label">Example ${i + 1}</div>
+      <div class="ex-line"><span class="ex-key">Input: </span><span class="ex-val">${ex.input}</span></div>
+      <div class="ex-line"><span class="ex-key">Output: </span><span class="ex-val">${ex.output}</span></div>
+      ${ex.explanation ? `<div class="ex-line"><span class="ex-key">Explanation: </span><span class="ex-val">${ex.explanation}</span></div>` : ''}
+    </div>`;
+      });
+
+      html += '<div class="constraint-box"><div class="c-title">Constraints</div><ul>' + q.constraints.map(function (c) {return '<li>' + c + '</li>';}).join('') + '</ul></div></div>';
+
+      document.getElementById('problemPane').innerHTML = html;
+
+      // Hints
+      const hintsContent = document.getElementById('hintsContent');
+      const hintHtml = q.hints.map(function (h, i) {
+        const key = idx + '_' + i;
+        const revealed = state.hintsUsed[key];
+        const boxStyle = revealed ? '' : 'display:none';
+        const btn = revealed ? '' : '<button class="run-btn" style="margin-bottom:8px" onclick="revealHint(' + idx + ',' + i + ')">🔍 Reveal Hint ' + (i + 1) + ' (−5 pts)</button>';
+        return '<div class="hint-box" id="hintBox_' + i + '" style="' + boxStyle + '"><div class="hint-label">Hint ' + (i + 1) + '</div>' + h + '</div>' + btn;
+      }).join('');
+      hintsContent.innerHTML = hintHtml || '<div class="output-line info">No hints available.</div>';
+
+      // Load code
+      const saved = state.codes[idx + '_' + config.lang];
+      const code = saved || (q.starterCode && q.starterCode[config.lang]) || '';
+      if (cm) {cm.setValue(code); cm.setOption('mode', CM_MODES[config.lang] || 'text/x-java'); clearErrorMarkers(); setTimeout(function () {cm.refresh();}, 10);}
+
+      // Console: load test cases
+      state.activeTCIndex = 0;
+      renderTestCases();
+      document.getElementById('runStatus').textContent = '';
+    }
+
+    function revealHint(qIdx, hIdx) {
+      state.hintsUsed[qIdx + '_' + hIdx] = true;
+      state.score = Math.max(0, state.score - 5);
+      updateScore();
+      const q = state.questions[qIdx];
+      const html = q.hints.map(function (h, i) {
+        const key = qIdx + '_' + i;
+        const revealed = state.hintsUsed[key];
+        const boxStyle = revealed ? '' : 'display:none';
+        const btn = revealed ? '' : '<button class="run-btn" style="margin-bottom:8px" onclick="revealHint(' + qIdx + ',' + i + ')">Reveal Hint ' + (i + 1) + ' (-5 pts)</button>';
+        return '<div class="hint-box" style="' + boxStyle + '"><div class="hint-label">Hint ' + (i + 1) + '</div>' + h + '</div>' + btn;
+      }).join('');
+      document.getElementById('hintsContent').innerHTML = html;
+    }
+    function renderQNums() {
+      const list = document.getElementById('qnumList');
+      list.innerHTML = state.questions.map((q, i) => {
+        const st = state.statuses[i];
+        let cls = 'qnum';
+        if (i === state.currentQ) cls += ' active';
+        if (st === 'solved') cls += ' solved';
+        else if (st === 'wrong') cls += ' wrong';
+        else if (st === 'attempted') cls += ' attempted';
+        return `<div class="${cls}" onclick="loadQuestion(${i})">${i + 1}</div>`;
+      }).join('');
+    }
+
+    function renderTestCases() {
+      const q = state.questions[state.currentQ];
+      const tcs = q.testCases;
+      let html = `<div class="test-case-grid">`;
+      tcs.forEach((tc, i) => {
+        const status = tc._status || '';
+        html += `<div class="tc-btn ${i === state.activeTCIndex ? 'active' : ''} ${status}" onclick="selectTC(${i})">Case ${i + 1}</div>`;
+      });
+      html += `</div>`;
+      html += renderTCDetail(state.activeTCIndex);
+      document.getElementById('consoleBody').innerHTML = html;
+    }
+
+    function renderTCDetail(i) {
+      const q = state.questions[state.currentQ];
+      const tc = q.testCases[i];
+      let html = '<div class="tc-detail">';
+      Object.entries(tc.input).forEach(function (kv) {
+        const k = kv[0], v = kv[1];
+        html += '<div class="tc-row"><span class="tc-key">' + k + ' =</span><span class="tc-val">' + JSON.stringify(v) + '</span></div>';
+      });
+      html += '<div class="tc-row"><span class="tc-key">Expected:</span><span class="tc-val">' + JSON.stringify(tc.expected) + '</span></div>';
+      if (tc._result !== undefined) {
+        const pass = deepEqual(tc._result, tc.expected);
+        const cls = pass ? 'tc-pass' : 'tc-fail';
+        html += '<div class="tc-row"><span class="tc-key">Got:</span><span class="tc-val ' + cls + '">' + JSON.stringify(tc._result) + '</span></div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function selectTC(i) {
+      state.activeTCIndex = i;
+      const q = state.questions[state.currentQ];
+      const tcs = q.testCases;
+      let html = `<div class="test-case-grid">`;
+      tcs.forEach((tc, j) => {
+        html += `<div class="tc-btn ${j === i ? 'active' : ''} ${tc._status || ''}" onclick="selectTC(${j})">Case ${j + 1}</div>`;
+      });
+      html += `</div>`;
+      html += renderTCDetail(i);
+      document.getElementById('consoleBody').innerHTML = html;
+    }
+
+    // ===== JUDGE0 CE — FREE, NO API KEY =====
+    // Using the free public Judge0 CE instance at ce.judge0.com
+    const JUDGE0_URL = 'https://ce.judge0.com';
+    const LANG_IDS = {python: 71, javascript: 63, java: 62, cpp: 54};
+
+    // Java uses buildJavaHardcoded, Python uses Pyodide, JS runs inline
+
+    // For Java: build self-contained source with hardcoded input
+    function buildJavaHardcoded(code, tc) {
+      const methodMatch = code.match(/public\s+([\w\[\]]+)\s+(\w+)\s*\(([^)]*)\)/);
+      if (!methodMatch) return null;
+      const retType = methodMatch[1];
+      const method = methodMatch[2];
+      const paramStr = methodMatch[3];
+      const params = paramStr.split(',').map(p => p.trim()).filter(Boolean);
+      const args = Object.values(tc.input);
+
+      // Build hardcoded argument declarations
+      const argDecls = params.map(function (p, i) {
+        const v = args[i];
+        if (p.indexOf('int[]') >= 0) return 'int[] arg' + i + ' = {' + v.join(',') + '};';
+        if (p.indexOf('String[]') >= 0) return 'String[] arg' + i + ' = {' + v.map(function (s) {return '"' + s + '"';}).join(',') + '};';
+        if (p.indexOf('String') >= 0) return 'String arg' + i + ' = "' + v + '";';
+        if (p.indexOf('boolean') >= 0) return 'boolean arg' + i + ' = ' + v + ';';
+        if (p.indexOf('char') >= 0) return 'char arg' + i + ' = \'' + v + '\';';
+        return p.split(' ')[0] + ' arg' + i + ' = ' + v + ';';
+      });
+      const argNames = params.map(function (_, i) {return 'arg' + i;}).join(', ');
+
+      // Print statement based on return type
+      var printStmt;
+      if (retType === 'int[]' || retType === 'long[]' || retType === 'boolean[]' || retType === 'String[]')
+        printStmt = 'System.out.println(java.util.Arrays.toString(result).replaceAll(", ",","));';
+      else
+        printStmt = 'System.out.println(result);';
+
+      return [
+        'import java.util.*;',
+        '',
+        code,
+        '',
+        'class Main {',
+        '    public static void main(String[] a) {',
+        '        Solution sol = new Solution();',
+        '        ' + argDecls.join('\n        '),
+        '        ' + retType + ' result = sol.' + method + '(' + argNames + ');',
+        '        ' + printStmt,
+        '    }',
+        '}'
+      ].join('\n');
+    }
+
+
+    // Submit to Judge0 CE — 100% free, no API key needed
+    // Uses ?wait=true for synchronous response (no polling)
+    async function judge0Submit(sourceCode, langId, stdin) {
+      const res = await fetch('https://ce.judge0.com/submissions?wait=true&base64_encoded=false', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          language_id: langId,
+          source_code: sourceCode,
+          stdin: stdin || '',
+          cpu_time_limit: 5,
+          memory_limit: 128000
+        })
+      });
+      if (!res.ok) throw new Error('Judge0 error: ' + res.status + '. Try again in a moment.');
+      return await res.json();
+    }
+
+    async function judge0Run(code, lang, tc, fnName) {
+      const langId = LANG_IDS[lang];
+      if (!langId) return {pass: false, result: 'Language not supported', error: true};
+
+      try {
+        let sourceCode = code;
+        let stdin = '';
+
+        if (lang === 'java') {
+          // Use hardcoded input approach (most reliable)
+          const built = buildJavaHardcoded(code, tc);
+          if (!built) return {pass: false, result: 'Could not parse your Java method signature. Make sure you have: public <ReturnType> <methodName>(<params>)', error: true};
+          sourceCode = built;
+        } else if (lang === 'cpp') {
+          sourceCode = wrapForJudge0(code, lang, tc, fnName);
+        }
+
+        const result = await judge0Submit(sourceCode, langId, stdin);
+        return parseJudge0Result(result, tc.expected);
+      } catch (e) {
+        return {pass: false, result: 'Execution error: ' + e.message, error: true};
+      }
+    }
+
+    function parseJudge0Result(result, expected) {
+      const status = result.status?.id;
+      if (status === 6) {
+        const ce = (result.compile_output || 'No compile output').trim();
+        return {pass: false, result: 'Compilation Error: ' + ce, error: true};
+      }
+      if (status === 5) return {pass: false, result: 'Time Limit Exceeded (5s)', error: true};
+      if (status >= 7 && status <= 12) {
+        const re = (result.stderr || result.message || 'Unknown error').trim();
+        return {pass: false, result: 'Runtime Error: ' + re, error: true};
+      }
+
+      const stdout = (result.stdout || '').trim();
+      const stderr = (result.stderr || '').trim();
+      if (!stdout && stderr) return {pass: false, result: 'Error: ' + stderr, error: true};
+      if (!stdout) return {pass: false, result: 'No output. Did your method return a value?', error: true};
+
+      // Parse and compare
+      try {
+        // Normalize Java array output like [1,2,3]
+        let actual;
+        const normalized = stdout.replace(/\s/g, '');
+        try {actual = JSON.parse(normalized);}
+        catch (_) {actual = stdout;}
+        return {pass: deepEqual(actual, expected), result: actual};
+      } catch (e) {
+        return {pass: stdout === String(expected), result: stdout};
+      }
+    }
+
+    // ===== DIRECT JS EXECUTION (no API needed) =====
+    function runJS(code, tc, fnName) {
+      try {
+        // Extract function from code and run it directly
+        const wrapped = '"use strict";\n' + code + '\nreturn typeof ' + fnName + ' !== "undefined" ? ' + fnName + ' : null;';
+        const fn = new Function(wrapped)();
+        if (typeof fn !== 'function') {
+          return {pass: false, result: 'Function "' + fnName + '" not found. Make sure your function name matches.', error: true};
+        }
+        const args = Object.values(tc.input).map(a => Array.isArray(a) ? [...a] : typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a);
+        const result = fn(...args);
+        return {pass: deepEqual(result, tc.expected), result};
+      } catch (e) {
+        return {pass: false, result: 'Error: ' + e.message, error: true};
+      }
+    }
+
+    // ===== PYODIDE PYTHON EXECUTION =====
+    let pyodide = null;
+    let pyodideLoading = false;
+    let pyodideReady = false;
+
+    async function loadPyodide() {
+      if (pyodideReady) return true;
+      if (pyodideLoading) {
+        // wait for it
+        while (pyodideLoading && !pyodideReady) await new Promise(r => setTimeout(r, 200));
+        return pyodideReady;
+      }
+      pyodideLoading = true;
+      try {
+        document.getElementById('runStatus').textContent = '⏳ Loading Python runtime (first time only ~5s)...';
+        pyodide = await loadPyodideLib();
+        pyodideReady = true;
+        pyodideLoading = false;
+        return true;
+      } catch (e) {
+        pyodideLoading = false;
+        console.error('Pyodide failed:', e);
+        return false;
+      }
+    }
+
+    function loadPyodideLib() {
+      return new Promise((resolve, reject) => {
+        if (window.loadPyodide) {resolve(window.loadPyodide()); return;}
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+        s.onload = () => resolve(window.loadPyodide());
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function runPython(code, tc, fnName) {
+      const ok = await loadPyodide();
+      if (!ok) return {pass: false, result: 'Python runtime failed to load. Try JavaScript instead.', error: true};
+
+      try {
+        const args = Object.values(tc.input);
+        // Build python execution script
+        const pyScript = code + '\n\n_result = ' + fnName + '(' + args.map(a => JSON.stringify(a)).join(', ') + ')\nimport json\nprint(json.dumps(_result))';
+
+        // Capture stdout
+        pyodide.runPython('import sys, io; sys.stdout = io.StringIO()');
+        pyodide.runPython(pyScript);
+        const output = pyodide.runPython('sys.stdout.getvalue()').trim();
+        pyodide.runPython('sys.stdout = sys.__stdout__');
+
+        if (!output) return {pass: false, result: 'No output returned', error: true};
+        const actual = JSON.parse(output);
+        return {pass: deepEqual(actual, tc.expected), result: actual};
+      } catch (e) {
+        // reset stdout
+        try {pyodide.runPython('sys.stdout = sys.__stdout__');} catch (_) { }
+        const msg = e.message || String(e);
+        // Clean up pyodide stack trace
+        const clean = msg.includes('File "<exec>"') ? msg.split('File "<exec>"').pop().trim() : msg;
+        return {pass: false, result: 'Python Error: ' + clean, error: true};
+      }
+    }
+
+    // ===== MAIN EVAL DISPATCHER =====
+    async function evalCode(code, lang, tc, fnName) {
+      if (!code.trim()) return {pass: false, result: 'No code written', error: true};
+
+      if (lang === 'javascript') {
+        return runJS(code, tc, fnName);
+      }
+      if (lang === 'python') {
+        return await runPython(code, tc, fnName);
+      }
+      // Java / C++ — uses Judge0 CE (free, no key needed)
+      return await judge0Run(code, lang, tc, fnName);
+    }
+
+    function getFnName(q) {
+      return q.functionName || (q.id ? q.id.replace(/-/g, '') : '') || 'solution';
+    }
+
+    function deepEqual(a, b) {
+      if (a === b) return true;
+      if (Array.isArray(a) && Array.isArray(b)) {
+        if (a.length !== b.length) return false;
+        if (Array.isArray(a[0])) {
+          const s = x => [...x].sort((p, q) => p - q);
+          const na = a.map(s).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+          const nb = b.map(s).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+          return JSON.stringify(na) === JSON.stringify(nb);
+        }
+        return a.every((v, i) => deepEqual(v, b[i]));
+      }
+      if (typeof a === 'object' && typeof b === 'object' && a && b) {
+        return JSON.stringify(a) === JSON.stringify(b);
+      }
+      // loose compare for numbers returned as strings etc
+      return String(a) === String(b);
+    }
+
+    // ===== RUN & SUBMIT =====
+    async function runCode() {
+      const code = cm.getValue();
+      const q = state.questions[state.currentQ];
+      const tcs = q.testCases;
+      const fnName = getFnName(q);
+
+      document.getElementById('runStatus').textContent = '⏳ Running...';
+      document.querySelector('.run-btn').disabled = true;
+
+      let passCount = 0;
+      for (let i = 0; i < tcs.length; i++) {
+        const tc = tcs[i];
+        try {
+          const r = await evalCode(code, config.lang, tc, fnName);
+          tc._result = r.result;
+          tc._reason = r.reason || '';
+          if (r.pass) {tc._status = 'pass'; passCount++;}
+          else tc._status = 'fail';
+        } catch (e) {
+          tc._status = 'fail';
+          tc._result = 'Error: ' + e.message;
+        }
+      }
+
+      document.getElementById('runStatus').textContent = passCount + '/' + tcs.length + ' passed';
+      // Highlight error lines in editor
+      const failedTC = tcs.find(function (tc) {return tc._status === 'fail' && tc._result && String(tc._result).includes('Error');});
+      if (failedTC) highlightError(String(failedTC._result));
+      else clearErrorMarkers();
+      document.querySelector('.run-btn').disabled = false;
+      switchCTab(document.querySelector('.ctab'), 'testcases');
+      state.activeTCIndex = 0;
+      renderTestCases();
+      if (state.statuses[state.currentQ] === 'unattempted')
+        state.statuses[state.currentQ] = 'attempted';
+      renderQNums();
+    }
+
+    async function submitCode() {
+      const code = cm.getValue();
+      const q = state.questions[state.currentQ];
+      const tcs = q.testCases;
+      const fnName = getFnName(q);
+
+      document.getElementById('runStatus').textContent = '⏳ Submitting...';
+      document.querySelector('.submit-btn').disabled = true;
+
+      let passCount = 0;
+      for (let i = 0; i < tcs.length; i++) {
+        const tc = tcs[i];
+        try {
+          const r = await evalCode(code, config.lang, tc, fnName);
+          tc._result = r.result;
+          tc._reason = r.reason || '';
+          tc._status = r.pass ? 'pass' : 'fail';
+          if (r.pass) passCount++;
+        } catch (e) {
+          tc._status = 'fail';
+          tc._result = 'Error: ' + e.message;
+        }
+      }
+
+      document.querySelector('.submit-btn').disabled = false;
+      document.getElementById('runStatus').textContent = '';
+      renderTestCases();
+
+      const allPass = passCount === tcs.length;
+      if (allPass) {
+        state.statuses[state.currentQ] = 'solved';
+        state.solved++;
+        const timeBonus = Math.floor(state.timeLeft / (config.time * 60) * 50);
+        const pts = q.points + timeBonus;
+        state.score += pts;
+        updateScore();
+        showResult(true, passCount, tcs.length, pts, q);
+      } else {
+        state.statuses[state.currentQ] = 'wrong';
+        showResult(false, passCount, tcs.length, 0, q);
+      }
+      renderQNums();
+    }
+
+
+    function showResult(pass, passed, total, pts, q) {
+      const overlay = document.getElementById('resultOverlay');
+      document.getElementById('resultIcon').textContent = pass ? '✅' : '❌';
+      document.getElementById('resultTitle').textContent = pass ? 'Accepted!' : 'Wrong Answer';
+      document.getElementById('resultSub').textContent = pass ? ('All ' + total + ' test cases passed') : (passed + '/' + total + ' test cases passed');
+      document.getElementById('resultStats').innerHTML = `
+    <div class="rs"><div class="rs-num" style="color:${pass ? 'var(--green)' : 'var(--red)'}">${passed}/${total}</div><div class="rs-label">Test Cases</div></div>
+    <div class="rs"><div class="rs-num" style="color:var(--yellow)">+${pts}</div><div class="rs-label">Points</div></div>
+    <div class="rs"><div class="rs-num">${state.solved}/${state.questions.length}</div><div class="rs-label">Solved</div></div>`;
+
+      const nextBtn = document.getElementById('nextQBtn');
+      const nextIdx = state.currentQ + 1;
+      if (nextIdx < state.questions.length) {
+        nextBtn.textContent = `Next Question →`; nextBtn.style.display = '';
+      } else {
+        nextBtn.textContent = 'See Results 🏆'; nextBtn.style.display = '';
+      }
+      overlay.style.display = 'flex';
+    }
+
+    function closeResult() {document.getElementById('resultOverlay').style.display = 'none';}
+
+    function nextQuestion() {
+      closeResult();
+      const next = state.currentQ + 1;
+      if (next < state.questions.length) loadQuestion(next);
+      else endContest();
+    }
+
+    function updateScore() {document.getElementById('scoreDisplay').textContent = state.score;}
+
+    // ===== END =====
+    function confirmEnd() {if (confirm('End the contest early?')) endContest();}
+
+    function endContest() {
+      clearInterval(state.timerInterval);
+      document.getElementById('resultOverlay').style.display = 'none';
+      const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+      const em = Math.floor(elapsed / 60), es = elapsed % 60;
+
+      document.getElementById('sbSub').textContent = `${state.solved}/${state.questions.length} solved · ${state.score} pts · ${em}m ${es}s`;
+
+      const tbody = document.getElementById('sbTable');
+      tbody.innerHTML = `<div class="sb-row header"><div>#</div><div>Problem</div><div>Status</div><div>Time</div><div>Points</div></div>` +
+        state.questions.map((q, i) => {
+          const st = state.statuses[i];
+          const icon = st === 'solved' ? '✅' : st === 'wrong' ? '❌' : st === 'attempted' ? '⚠️' : '⬜';
+          const t = state.qTimes[i] || 0; const tm = Math.floor(t / 60), ts = t % 60;
+          const pts = st === 'solved' ? q.points : 0;
+          return `<div class="sb-row"><div class="sb-num">${i + 1}</div><div class="sb-qname">${q.title} <span class="diff-tag diff-${q.difficulty.toLowerCase()}" style="padding:1px 6px;font-size:0.65rem">${q.difficulty}</span></div><div class="sb-status">${icon}</div><div class="sb-time">${tm}:${ts.toString().padStart(2, '0')}</div><div class="sb-time" style="color:var(--accent)">+${pts}</div></div>`;
+        }).join('');
+
+      autoSaveSession();
+      document.getElementById('scoreboard').style.display = 'flex';
+      if (state.solved > 0) spawnConfetti();
+    }
+
+    // Auto-save contest session progress to localStorage
+    function autoSaveSession() {
+      try {
+        const sessions = JSON.parse(localStorage.getItem('ca_sessions') || '[]');
+        const session = {
+          id: state.startTime,
+          date: new Date(state.startTime).toISOString(),
+          lang: config.lang,
+          topics: selectedTopics.slice(),
+          score: state.score,
+          solved: state.solved,
+          total: state.questions.length,
+          questions: state.questions.map(function (q, i) {
+            return {
+              title: q.title, difficulty: q.difficulty, patterns: q.patterns,
+              status: state.statuses[i] || 'unattempted',
+              timeSpent: state.qTimes[i] || 0,
+              code: state.codes[i + '_' + config.lang] || ''
+            };
+          })
+        };
+        sessions.unshift(session);
+        if (sessions.length > 20) sessions.pop();
+        localStorage.setItem('ca_sessions', JSON.stringify(sessions));
+      } catch (e) {console.warn('autoSave failed:', e);}
+    }
+
+    function saveToLeetTrack() {
+      const existing = JSON.parse(localStorage.getItem('lc_problems') || '[]');
+      let added = 0;
+      state.questions.forEach(function (q, i) {
+        const st = state.statuses[i];
+        if (st === 'unattempted') return;
+        if (existing.some(function (p) {return p.name === q.title;})) return;
+        const recall = st === 'solved' ? 'green' : st === 'attempted' ? 'yellow' : 'red';
+        const next = new Date(); next.setDate(next.getDate() + {green: 30, yellow: 7, red: 1}[recall]);
+        existing.push({
+          id: Date.now().toString() + i, name: q.title, difficulty: q.difficulty,
+          patterns: q.patterns, recall: recall, trigger: '',
+          notes: 'CodeArena | Lang: ' + config.lang + ' | Topics: ' + (selectedTopics.join(', ') || 'Mixed'),
+          dateAdded: new Date().toISOString(), nextReview: next.toISOString()
+        });
+        added++;
+      });
+      localStorage.setItem('lc_problems', JSON.stringify(existing));
+      alert('Saved ' + added + ' problems to LeetTrack!');
+    }
+
+
+    // ===== CONFETTI =====
+    function spawnConfetti() {
+      const wrap = document.getElementById('confettiWrap');
+      const colors = ['#00d97e', '#4d9fff', '#ffc840', '#ff4d6a', '#a855f7'];
+      for (let i = 0; i < 80; i++) {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;width:8px;height:8px;background:${colors[Math.floor(Math.random() * colors.length)]};
+      left:${Math.random() * 100}%;top:-10px;border-radius:${Math.random() > 0.5 ? '50%' : '0'};
+      animation:fall ${1.5 + Math.random() * 2}s linear ${Math.random() * 2}s forwards;
+      transform:rotate(${Math.random() * 360}deg)`;
+        wrap.appendChild(el);
+      }
+      const style = document.createElement('style');
+      style.textContent = `@keyframes fall{to{top:110%;transform:rotate(${Math.random() * 720}deg);opacity:0}}`;
+      document.head.appendChild(style);
+    }
+
+    // ===== CODEMIRROR EDITOR =====
+    let cm = null; // CodeMirror instance
+
+    const CM_MODES = {
+      python: 'python',
+      javascript: 'javascript',
+      java: 'text/x-java',
+      cpp: 'text/x-c++src'
+    };
+
+    function setupEditor() {
+      cm = CodeMirror(document.getElementById('cmEditor'), {
+        value: '',
+        mode: CM_MODES[config.lang] || 'text/x-java',
+        theme: 'material-darker',
+        lineNumbers: true,
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        styleActiveLine: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: false,
+        extraKeys: {
+          'Tab': function (cm) {
+            if (cm.somethingSelected()) {cm.indentSelection('add');}
+            else {cm.replaceSelection('    ');}
+          },
+          'Ctrl-Enter': function () {runCode();},
+          'Ctrl-Shift-Enter': function () {submitCode();},
+          'Ctrl-/': 'toggleComment'
+        }
+      });
+
+      // Make editor fill its container
+      cm.setSize(null, '100%');
+      setTimeout(function () {cm.refresh();}, 50);
+
+      // Save code on change
+      cm.on('change', function () {
+        state.codes[state.currentQ + '_' + config.lang] = cm.getValue();
+        clearErrorMarkers();
+      });
+
+      setupConsoleResizer();
+      setupHorizontalResizer();
+    }
+
+    // Error highlighting
+    let errorMarkers = [];
+    function clearErrorMarkers() {
+      errorMarkers.forEach(function (m) {m.clear && m.clear();});
+      errorMarkers = [];
+      cm.clearGutter('CodeMirror-linenumbers');
+    }
+
+    function highlightError(errorText) {
+      clearErrorMarkers();
+      if (!cm || !errorText) return;
+      // Parse line number from error like "Main.java:13: error:"
+      const lineMatch = errorText.match(/\.java:(\d+):|line (\d+)|:(\d+):/);
+      if (!lineMatch) return;
+      const lineNum = parseInt(lineMatch[1] || lineMatch[2] || lineMatch[3]) - 1;
+      if (isNaN(lineNum) || lineNum < 0) return;
+
+      // Highlight the error line
+      const marker = cm.addLineClass(lineNum, 'background', 'cm-error-line');
+      const gutterMarker = cm.addLineClass(lineNum, 'gutter', 'cm-error-line-gutter');
+      errorMarkers.push(marker, gutterMarker);
+
+      // Scroll to error line
+      cm.scrollIntoView({line: lineNum, ch: 0}, 100);
+      cm.setCursor({line: lineNum, ch: 0});
+    }
+
+    function changeLang() {
+      const lang = document.getElementById('langSelector').value;
+      // save current
+      state.codes[state.currentQ + '_' + config.lang] = cm.getValue();
+      config.lang = lang;
+      // load saved or starter
+      const saved = state.codes[state.currentQ + '_' + lang];
+      const q = state.questions[state.currentQ];
+      const code = saved || (q.starterCode && q.starterCode[lang]) || '';
+      cm.setValue(code);
+      cm.setOption('mode', CM_MODES[lang] || 'text/x-java');
+      clearErrorMarkers();
+      setTimeout(function () {cm.refresh();}, 10);
+    }
+
+    // Console vertical resize
+    function setupConsoleResizer() {
+      const resizer = document.getElementById('consoleResizer');
+      const panel = document.getElementById('consolePanel');
+      const rightPanel = document.querySelector('.right-panel');
+      let startY, startH, dragging = false;
+
+      resizer.addEventListener('mousedown', function (e) {
+        startY = e.clientY;
+        startH = panel.offsetHeight;
+        dragging = true;
+        document.body.style.cursor = 'row-resize';
+        document.body.style.userSelect = 'none';
+      });
+      document.addEventListener('mousemove', function (e) {
+        if (!dragging) return;
+        const diff = startY - e.clientY; // drag up = bigger console
+        const newH = Math.min(Math.max(startH + diff, 80), 500);
+        panel.style.height = newH + 'px';
+        setTimeout(function () {cm && cm.refresh();}, 0);
+      });
+      document.addEventListener('mouseup', function () {
+        if (dragging) {dragging = false; document.body.style.cursor = ''; document.body.style.userSelect = '';}
+      });
+    }
+
+    // Horizontal panel resize (left/right)
+    function setupHorizontalResizer() {
+      const resizer = document.getElementById('resizer');
+      const left = document.getElementById('leftPanel');
+      let x = 0, w = 0, dragging = false;
+      resizer.addEventListener('mousedown', function (e) {x = e.clientX; w = left.offsetWidth; dragging = true; document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none';});
+      document.addEventListener('mousemove', function (e) {
+        if (!dragging) return;
+        const nw = w + (e.clientX - x);
+        if (nw > 280 && nw < 800) {left.style.width = nw + 'px'; cm && cm.refresh();}
+      });
+      document.addEventListener('mouseup', function () {
+        if (dragging) {dragging = false; document.body.style.cursor = ''; document.body.style.userSelect = '';}
+      });
+    }
+
+
+    // ===== PANEL TABS =====
+    function switchPTab(el, pane) {
+      document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['problem', 'hints', 'notes'].forEach(p => {
+        document.getElementById(p + 'Pane').style.display = p === pane ? 'block' : 'none';
+      });
+    }
+
+    function switchCTab(el, pane) {
+      document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      state.currentPane = pane;
+      if (pane === 'testcases') renderTestCases();
+      else {
+        document.getElementById('consoleBody').innerHTML = '<div class="output-line info">Run your code to see output.</div>';
+      }
+    }
+
+    // Resizer now in setupEditor()
+
+    // ===== INIT =====
+    function init() {
+      const key = localStorage.getItem('lc_groq_key') || '';
+      if (key) {const b = document.getElementById('apiStatusBadge'); if (b) {b.textContent = '✅ Groq Connected'; b.classList.add('connected');} }
+    }
+
+
+    init();
+    initLobby();
+
+  </script>
+
+
+</body>
+
+</html>
